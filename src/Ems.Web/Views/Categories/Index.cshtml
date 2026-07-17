@@ -1,0 +1,30 @@
+@{
+    ViewData["Title"] = L["Nav.Categories"];
+}
+<div class="page-header">
+    <div><h1><i class="bi bi-diagram-3"></i> @L["Nav.Categories"]</h1></div>
+    <div class="d-flex gap-2">
+        <button id="emsTreeExpandAll" class="btn btn-outline-secondary"><i class="bi bi-arrows-expand"></i> @L["Common.ExpandAll"]</button>
+        <button id="emsTreeCollapseAll" class="btn btn-outline-secondary"><i class="bi bi-arrows-collapse"></i> @L["Common.CollapseAll"]</button>
+        <button id="emsCreateBtn" class="btn btn-primary"><i class="bi bi-plus-lg"></i> @L["Common.Create"]</button>
+    </div>
+</div>
+<div class="card"><div class="card-body p-0">
+    <div id="emsTree" class="ems-tree"></div>
+</div></div>
+
+@section Scripts {
+<script>
+    Ems.CrudTree({
+        entity: "Categories",
+        container: "emsTree",
+        parentField: "parentCategoryId",
+        fields: [
+            { name: "code", label: "@L["Common.Code"]", required: true },
+            { name: "name", label: "@L["Common.Name"]", required: true },
+            { name: "parentCategoryId", label: "@L["Categories.Parent"]", type: "select", col: 12, options: @Html.Raw(Json.Serialize(ViewBag.Parents)) },
+            { name: "isActive", label: "@L["Common.Active"]", type: "checkbox", default: true, col: 12 }
+        ]
+    });
+</script>
+}

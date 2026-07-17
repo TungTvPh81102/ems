@@ -1,0 +1,151 @@
+@using System.Globalization
+@inject Microsoft.AspNetCore.Antiforgery.IAntiforgery Antiforgery
+@{
+    var afTokens = Antiforgery.GetAndStoreTokens(Context);
+    var controller = ViewContext.RouteData.Values["controller"]?.ToString() ?? "";
+    var action = ViewContext.RouteData.Values["action"]?.ToString() ?? "";
+    string Active(params string[] controllers) => controllers.Contains(controller, StringComparer.OrdinalIgnoreCase) ? "active" : "";
+    var culture = CultureInfo.CurrentUICulture.TwoLetterISOLanguageName;
+    var isAuth = User?.Identity?.IsAuthenticated ?? false;
+    var displayName = User?.Identity?.Name ?? "";
+}
+<!DOCTYPE html>
+<html lang="@culture" data-bs-theme="light">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="af-token" content="@afTokens.RequestToken" />
+    <title>@ViewData["Title"] · @L["App.ShortTitle"]</title>
+    <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" />
+    <link rel="stylesheet" href="https://cdn.datatables.net/1.13.7/css/dataTables.bootstrap5.min.css" />
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/css/select2.min.css" />
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/select2-bootstrap-5-theme@1.3.0/dist/select2-bootstrap-5-theme.min.css" />
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/toastr@2.1.4/build/toastr.min.css" />
+    <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
+</head>
+<body>
+@if (isAuth)
+{
+    <div class="ems-app">
+        <aside class="ems-sidebar" id="emsSidebar">
+            <div class="ems-brand">
+                <i class="bi bi-boxes"></i>
+                <span class="ems-brand-text">@L["App.ShortTitle"]</span>
+            </div>
+            <div class="ems-module">@L["App.Module.Warehouse"]</div>
+            <nav class="ems-nav">
+                <a class="ems-nav-link @Active("Home")" asp-controller="Home" asp-action="Index">
+                    <i class="bi bi-speedometer2"></i><span>@L["Nav.Dashboard"]</span>
+                </a>
+
+                <div class="ems-nav-section">@L["Nav.MasterData"]</div>
+                <a class="ems-nav-link @Active("Warehouses")" asp-controller="Warehouses" asp-action="Index"><i class="bi bi-building"></i><span>@L["Nav.Warehouses"]</span></a>
+                <a class="ems-nav-link @Active("Zones")" asp-controller="Zones" asp-action="Index"><i class="bi bi-grid-3x3-gap"></i><span>@L["Nav.Zones"]</span></a>
+                <a class="ems-nav-link @Active("Shelves")" asp-controller="Shelves" asp-action="Index"><i class="bi bi-bookshelf"></i><span>@L["Nav.Shelves"]</span></a>
+                <a class="ems-nav-link @Active("Bins")" asp-controller="Bins" asp-action="Index"><i class="bi bi-box2"></i><span>@L["Nav.Bins"]</span></a>
+                <a class="ems-nav-link @Active("Categories")" asp-controller="Categories" asp-action="Index"><i class="bi bi-tags"></i><span>@L["Nav.Categories"]</span></a>
+                <a class="ems-nav-link @Active("Units")" asp-controller="Units" asp-action="Index"><i class="bi bi-rulers"></i><span>@L["Nav.Units"]</span></a>
+                <a class="ems-nav-link @Active("StockItems")" asp-controller="StockItems" asp-action="Index"><i class="bi bi-upc-scan"></i><span>@L["Nav.StockItems"]</span></a>
+
+                <div class="ems-nav-section">@L["Nav.Operations"]</div>
+                <a class="ems-nav-link @Active("GoodsReceipts")" asp-controller="GoodsReceipts" asp-action="Index"><i class="bi bi-box-arrow-in-down"></i><span>@L["Nav.GoodsReceipts"]</span></a>
+                <a class="ems-nav-link @Active("GoodsIssues")" asp-controller="GoodsIssues" asp-action="Index"><i class="bi bi-box-arrow-up"></i><span>@L["Nav.GoodsIssues"]</span></a>
+                <a class="ems-nav-link @Active("StockTransfers")" asp-controller="StockTransfers" asp-action="Index"><i class="bi bi-arrow-left-right"></i><span>@L["Nav.Transfers"]</span></a>
+                <a class="ems-nav-link @Active("StockAdjustments")" asp-controller="StockAdjustments" asp-action="Index"><i class="bi bi-sliders"></i><span>@L["Nav.Adjustments"]</span></a>
+                <a class="ems-nav-link @Active("InventoryCounts")" asp-controller="InventoryCounts" asp-action="Index"><i class="bi bi-clipboard-check"></i><span>@L["Nav.Counts"]</span></a>
+
+                <div class="ems-nav-section">@L["Nav.Inventory"]</div>
+                <a class="ems-nav-link @Active("StockLevels")" asp-controller="StockLevels" asp-action="Index"><i class="bi bi-stack"></i><span>@L["Nav.StockLevels"]</span></a>
+                <a class="ems-nav-link @Active("Movements")" asp-controller="Movements" asp-action="Index"><i class="bi bi-clock-history"></i><span>@L["Nav.Movements"]</span></a>
+
+                <div class="ems-nav-section">@L["Nav.Administration"]</div>
+                <a class="ems-nav-link @Active("Employees")" asp-controller="Employees" asp-action="Index"><i class="bi bi-people"></i><span>@L["Nav.Employees"]</span></a>
+            </nav>
+        </aside>
+
+        <div class="ems-main">
+            <header class="ems-topbar">
+                <button class="btn btn-icon" id="emsSidebarToggle" type="button"><i class="bi bi-list"></i></button>
+                <div class="ms-auto d-flex align-items-center gap-2">
+                    <div class="dropdown">
+                        <button class="btn btn-light btn-sm dropdown-toggle" data-bs-toggle="dropdown" type="button">
+                            <i class="bi bi-translate"></i>
+                            <span class="d-none d-sm-inline">@(culture == "vi" ? "Tiếng Việt" : culture == "zh" ? "中文" : "English")</span>
+                        </button>
+                        <ul class="dropdown-menu dropdown-menu-end">
+                            <li><a class="dropdown-item @(culture=="vi"?"active":"")" href="@Url.Action("Set","Culture", new{culture="vi", returnUrl=Context.Request.Path + Context.Request.QueryString})">🇻🇳 Tiếng Việt</a></li>
+                            <li><a class="dropdown-item @(culture=="en"?"active":"")" href="@Url.Action("Set","Culture", new{culture="en", returnUrl=Context.Request.Path + Context.Request.QueryString})">🇬🇧 English</a></li>
+                            <li><a class="dropdown-item @(culture=="zh"?"active":"")" href="@Url.Action("Set","Culture", new{culture="zh", returnUrl=Context.Request.Path + Context.Request.QueryString})">🇨🇳 中文</a></li>
+                        </ul>
+                    </div>
+                    <button class="btn btn-light btn-sm" id="emsThemeToggle" type="button"><i class="bi bi-moon-stars"></i></button>
+                    <div class="dropdown">
+                        <button class="btn btn-light btn-sm dropdown-toggle" data-bs-toggle="dropdown" type="button">
+                            <i class="bi bi-person-circle"></i> <span class="d-none d-sm-inline">@displayName</span>
+                        </button>
+                        <ul class="dropdown-menu dropdown-menu-end">
+                            <li>
+                                <form asp-controller="Account" asp-action="Logout" method="post">
+                                    <button type="submit" class="dropdown-item"><i class="bi bi-box-arrow-right"></i> @L["Auth.Logout"]</button>
+                                </form>
+                            </li>
+                        </ul>
+                    </div>
+                </div>
+            </header>
+            <main class="ems-content">
+                @RenderBody()
+            </main>
+        </div>
+    </div>
+
+    <div class="modal fade" id="emsModal" tabindex="-1">
+        <div class="modal-dialog modal-lg modal-dialog-centered">
+            <div class="modal-content">
+                <form id="emsForm">
+                    <input type="hidden" id="f_id" name="id" />
+                    <div class="modal-header">
+                        <h5 class="modal-title" id="emsModalTitle">@L["Common.Create"]</h5>
+                        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                    </div>
+                    <div class="modal-body" id="emsFormBody"></div>
+                    <div class="modal-footer">
+                        <button type="button" class="btn btn-light" data-bs-dismiss="modal">@L["Common.Cancel"]</button>
+                        <button type="submit" class="btn btn-primary"><i class="bi bi-check-lg"></i> @L["Common.Save"]</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+}
+else
+{
+    @RenderBody()
+}
+
+<script src="~/lib/jquery/dist/jquery.min.js"></script>
+<script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
+<script src="https://cdn.datatables.net/1.13.7/js/jquery.dataTables.min.js"></script>
+<script src="https://cdn.datatables.net/1.13.7/js/dataTables.bootstrap5.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/js/select2.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+<script src="https://cdn.jsdelivr.net/npm/toastr@2.1.4/build/toastr.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+<script src="~/js/site.js" asp-append-version="true"></script>
+<script>
+    window.EmsI18n = {
+        "Common.Create": "@L["Common.Create"]", "Common.Edit": "@L["Common.Edit"]", "Common.Delete": "@L["Common.Delete"]",
+        "Common.Cancel": "@L["Common.Cancel"]", "Common.SelectOption": "@L["Common.SelectOption"]",
+        "Common.SavedSuccess": "@L["Common.SavedSuccess"]", "Common.DeletedSuccess": "@L["Common.DeletedSuccess"]",
+        "Common.PostedSuccess": "@L["Common.PostedSuccess"]", "Common.Error": "@L["Common.Error"]",
+        "Common.ConfirmDelete": "@L["Common.ConfirmDelete"]", "Common.ConfirmDeleteText": "@L["Common.ConfirmDeleteText"]",
+        "Common.ConfirmPost": "@L["Common.ConfirmPost"]", "Common.ConfirmPostText": "@L["Common.ConfirmPostText"]",
+        "Common.Post": "@L["Common.Post"]", "Common.Active": "@L["Common.Active"]", "Common.Inactive": "@L["Common.Inactive"]",
+        "Common.NoData": "@L["Common.NoData"]",
+        "Categories.AddChild": "@L["Categories.AddChild"]", "Categories.ItemCount": "@L["Categories.ItemCount"]"
+    };
+</script>
+@await RenderSectionAsync("Scripts", required: false)
+</body>
+</html>

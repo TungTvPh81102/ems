@@ -1,0 +1,64 @@
+@{
+    ViewData["Title"] = L["Nav.Counts"];
+}
+<div class="page-header">
+    <div><h1><i class="bi bi-clipboard-check"></i> @L["Nav.Counts"] · @L["Common.New"]</h1></div>
+    <a class="btn btn-light" asp-action="Index"><i class="bi bi-arrow-left"></i> @L["Common.Back"]</a>
+</div>
+<form id="docForm">
+<div class="card mb-3"><div class="card-body"><div class="row">
+    <div class="col-md-6 mb-3">
+        <label class="form-label">@L["Doc.Warehouse"] <span class="text-danger">*</span></label>
+        <select id="warehouseId" class="form-select ems-s2" required>
+            <option value="">@L["Common.SelectOption"]</option>
+            @foreach (var w in (IEnumerable<dynamic>)ViewBag.Warehouses) { <option value="@w.v">@w.t</option> }
+        </select>
+    </div>
+    <div class="col-md-6 mb-3">
+        <label class="form-label">@L["Common.Notes"]</label>
+        <input id="notes" class="form-control" />
+    </div>
+</div></div></div>
+
+<div class="card"><div class="card-body">
+    <div class="d-flex justify-content-between align-items-center mb-2">
+        <h6 class="fw-bold mb-0">@L["Doc.Lines"]</h6>
+        <button type="button" id="addLineBtn" class="btn btn-sm btn-outline-primary"><i class="bi bi-plus"></i> @L["Doc.AddLine"]</button>
+    </div>
+    <div class="text-muted small mb-2">@L["Doc.SystemQuantity"] & @L["Doc.Variance"] @L["Common.Post"].</div>
+    <div class="table-responsive line-table">
+    <table id="lineTable" class="table table-sm align-middle">
+        <thead><tr>
+            <th style="width:40%">@L["Stock.Item"]</th><th style="width:35%">@L["Stock.Bin"]</th>
+            <th style="width:20%">@L["Doc.CountedQuantity"]</th><th></th>
+        </tr></thead>
+        <tbody></tbody>
+    </table>
+    </div>
+    <div class="text-end mt-3">
+        <button type="submit" class="btn btn-primary"><i class="bi bi-check-lg"></i> @L["Common.Save"]</button>
+    </div>
+</div></div>
+</form>
+
+@section Scripts {
+<script>
+    $("#warehouseId").select2({ theme: "bootstrap-5" });
+    const editor = Ems.LineEditor({ columns: [
+        { name: "stockItemId", type: "select", options: @Html.Raw(Json.Serialize(ViewBag.Items)) },
+        { name: "binLocationId", type: "select", options: @Html.Raw(Json.Serialize(ViewBag.Bins)) },
+        { name: "countedQuantity", type: "number" }
+    ]});
+    document.getElementById("docForm").addEventListener("submit", function (e) {
+        e.preventDefault();
+        if (!document.getElementById("warehouseId").value) { toastr.error("@L["Common.Required"]"); return; }
+        const lines = editor.collect();
+        if (lines.length === 0) { toastr.error("@L["Doc.NoLines"]"); return; }
+        Ems.submitDocument("InventoryCounts", {
+            warehouseId: document.getElementById("warehouseId").value,
+            notes: document.getElementById("notes").value,
+            lines: lines
+        });
+    });
+</script>
+}

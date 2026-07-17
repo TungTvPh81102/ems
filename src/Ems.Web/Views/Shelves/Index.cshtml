@@ -1,0 +1,35 @@
+@{
+    ViewData["Title"] = L["Nav.Shelves"];
+}
+<div class="page-header">
+    <div><h1><i class="bi bi-bookshelf"></i> @L["Nav.Shelves"]</h1></div>
+    <button id="emsCreateBtn" class="btn btn-primary"><i class="bi bi-plus-lg"></i> @L["Common.Create"]</button>
+</div>
+<div class="card"><div class="card-body">
+    <table id="emsGrid" class="table table-striped table-hover w-100">
+        <thead><tr>
+            <th>@L["Common.Code"]</th><th>@L["Common.Name"]</th><th>@L["Shelf.Zone"]</th>
+            <th>@L["Common.Status"]</th><th class="text-end">@L["Common.Actions"]</th>
+        </tr></thead>
+    </table>
+</div></div>
+
+@section Scripts {
+<script>
+    Ems.Crud({
+        entity: "Shelves",
+        columns: [
+            { data: "code" }, { data: "name" }, { data: "zone" },
+            { data: "isActive", render: (v) => v
+                ? '<span class="badge text-bg-success badge-status">@L["Common.Active"]</span>'
+                : '<span class="badge text-bg-secondary badge-status">@L["Common.Inactive"]</span>' }
+        ],
+        fields: [
+            { name: "warehouseZoneId", label: "@L["Shelf.Zone"]", type: "select", required: true, col: 12, options: @Html.Raw(Json.Serialize(ViewBag.Zones)) },
+            { name: "code", label: "@L["Common.Code"]", required: true },
+            { name: "name", label: "@L["Common.Name"]", required: true },
+            { name: "isActive", label: "@L["Common.Active"]", type: "checkbox", default: true, col: 12 }
+        ]
+    });
+</script>
+}
