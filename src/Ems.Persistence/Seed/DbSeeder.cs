@@ -133,20 +133,27 @@ public static class DbSeeder
         db.BinLocations.AddRange(bin1, bin2);
         await db.SaveChangesAsync(ct);
 
-        // Categories + items
+        // Categories (2-level hierarchy) + items
         var catNet = new StockItemCategory { CompanyId = cid, Code = "NET", Name = "Networking" };
         var catPer = new StockItemCategory { CompanyId = cid, Code = "PER", Name = "Peripherals" };
         var catCmp = new StockItemCategory { CompanyId = cid, Code = "CMP", Name = "Computers" };
         db.StockItemCategories.AddRange(catNet, catPer, catCmp);
         await db.SaveChangesAsync(ct);
 
+        var catSwitch = new StockItemCategory { CompanyId = cid, Code = "NET-SW", Name = "Switches & Routers", ParentCategoryId = catNet.Id };
+        var catCable = new StockItemCategory { CompanyId = cid, Code = "NET-CAB", Name = "Cabling", ParentCategoryId = catNet.Id };
+        var catInput = new StockItemCategory { CompanyId = cid, Code = "PER-INP", Name = "Input Devices", ParentCategoryId = catPer.Id };
+        var catLaptop = new StockItemCategory { CompanyId = cid, Code = "CMP-LT", Name = "Laptops", ParentCategoryId = catCmp.Id };
+        db.StockItemCategories.AddRange(catSwitch, catCable, catInput, catLaptop);
+        await db.SaveChangesAsync(ct);
+
         var items = new[]
         {
-            new StockItem { CompanyId = cid, Sku = "SW-24P", Name = "24-Port Gigabit Switch", CategoryId = catNet.Id, UnitOfMeasureId = uomEach.Id, ItemType = StockItemType.Equipment, TrackingMode = TrackingMode.Serial, ReorderLevel = 5, ReorderQuantity = 10, StandardCost = 3500000, CurrencyCode = "VND", IsAssetConvertible = true, Barcode = "8930001" },
-            new StockItem { CompanyId = cid, Sku = "UTP-CAT6", Name = "CAT6 UTP Cable", CategoryId = catNet.Id, UnitOfMeasureId = uomM.Id, ItemType = StockItemType.Consumable, ReorderLevel = 500, ReorderQuantity = 1000, StandardCost = 12000, CurrencyCode = "VND", Barcode = "8930002" },
-            new StockItem { CompanyId = cid, Sku = "KB-USB", Name = "USB Keyboard", CategoryId = catPer.Id, UnitOfMeasureId = uomEach.Id, ItemType = StockItemType.Consumable, ReorderLevel = 20, ReorderQuantity = 50, StandardCost = 180000, CurrencyCode = "VND", Barcode = "8930003" },
-            new StockItem { CompanyId = cid, Sku = "MS-USB", Name = "USB Mouse", CategoryId = catPer.Id, UnitOfMeasureId = uomEach.Id, ItemType = StockItemType.Consumable, ReorderLevel = 20, ReorderQuantity = 50, StandardCost = 120000, CurrencyCode = "VND", Barcode = "8930004" },
-            new StockItem { CompanyId = cid, Sku = "LT-14", Name = "14\" Business Laptop", CategoryId = catCmp.Id, UnitOfMeasureId = uomEach.Id, ItemType = StockItemType.Equipment, TrackingMode = TrackingMode.Serial, ReorderLevel = 3, ReorderQuantity = 5, StandardCost = 18500000, CurrencyCode = "VND", IsAssetConvertible = true, Barcode = "8930005" }
+            new StockItem { CompanyId = cid, Sku = "SW-24P", Name = "24-Port Gigabit Switch", CategoryId = catSwitch.Id, UnitOfMeasureId = uomEach.Id, ItemType = StockItemType.Equipment, TrackingMode = TrackingMode.Serial, ReorderLevel = 5, ReorderQuantity = 10, StandardCost = 3500000, CurrencyCode = "VND", IsAssetConvertible = true, Barcode = "8930001" },
+            new StockItem { CompanyId = cid, Sku = "UTP-CAT6", Name = "CAT6 UTP Cable", CategoryId = catCable.Id, UnitOfMeasureId = uomM.Id, ItemType = StockItemType.Consumable, ReorderLevel = 500, ReorderQuantity = 1000, StandardCost = 12000, CurrencyCode = "VND", Barcode = "8930002" },
+            new StockItem { CompanyId = cid, Sku = "KB-USB", Name = "USB Keyboard", CategoryId = catInput.Id, UnitOfMeasureId = uomEach.Id, ItemType = StockItemType.Consumable, ReorderLevel = 20, ReorderQuantity = 50, StandardCost = 180000, CurrencyCode = "VND", Barcode = "8930003" },
+            new StockItem { CompanyId = cid, Sku = "MS-USB", Name = "USB Mouse", CategoryId = catInput.Id, UnitOfMeasureId = uomEach.Id, ItemType = StockItemType.Consumable, ReorderLevel = 20, ReorderQuantity = 50, StandardCost = 120000, CurrencyCode = "VND", Barcode = "8930004" },
+            new StockItem { CompanyId = cid, Sku = "LT-14", Name = "14\" Business Laptop", CategoryId = catLaptop.Id, UnitOfMeasureId = uomEach.Id, ItemType = StockItemType.Equipment, TrackingMode = TrackingMode.Serial, ReorderLevel = 3, ReorderQuantity = 5, StandardCost = 18500000, CurrencyCode = "VND", IsAssetConvertible = true, Barcode = "8930005" }
         };
         db.StockItems.AddRange(items);
         await db.SaveChangesAsync(ct);

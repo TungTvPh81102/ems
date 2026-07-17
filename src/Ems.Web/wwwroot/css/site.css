@@ -83,6 +83,16 @@ table.dataTable { font-size: .88rem; }
 .login-logo i { font-size: 2.5rem; color: var(--ems-primary); }
 
 .line-table input, .line-table select { min-width: 90px; }
+
+/* Category tree */
+.ems-tree { font-size: .9rem; }
+.ems-tree .ems-tree-row:hover { background: rgba(37,99,235,.06); }
+[data-bs-theme="dark"] .ems-tree .ems-tree-row:hover { background: rgba(59,130,246,.12); }
+.ems-tree .ems-tree-row .text-muted { max-width: 40vw; }
+.ems-tree .ems-tree-gutter { display: inline-flex; width: 1.1rem; justify-content: center; }
+.ems-tree .ems-tree-toggle { cursor: pointer; color: #64748b; transition: color .15s; }
+.ems-tree .ems-tree-toggle:hover { color: var(--ems-primary); }
+.ems-tree .ems-tree-row:last-child { border-bottom: 0 !important; }
 @media (max-width: 768px) {
     .ems-sidebar { width: var(--ems-sidebar-collapsed-w); }
     .ems-main { margin-left: var(--ems-sidebar-collapsed-w); }

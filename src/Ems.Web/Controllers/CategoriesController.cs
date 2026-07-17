@@ -40,6 +40,27 @@ public class CategoriesController : AppControllerBase
     }
 
     [HttpGet]
+    public async Task<IActionResult> Tree()
+    {
+        var itemCounts = await _db.StockItems.Where(i => i.CompanyId == CompanyId)
+            .GroupBy(i => i.CategoryId).Select(g => new { g.Key, Count = g.Count() }).ToListAsync();
+        var counts = itemCounts.ToDictionary(x => x.Key, x => x.Count);
+        var nodes = await _db.StockItemCategories.Where(c => c.CompanyId == CompanyId)
+            .Select(c => new { c.Id, c.Code, c.Name, c.ParentCategoryId, c.IsActive })
+            .ToListAsync();
+        var data = nodes.Select(c => new
+        {
+            id = c.Id,
+            code = c.Code,
+            name = c.Name,
+            parentId = c.ParentCategoryId,
+            isActive = c.IsActive,
+            itemCount = counts.TryGetValue(c.Id, out var n) ? n : 0
+        });
+        return Json(data);
+    }
+
+    [HttpGet]
     public async Task<IActionResult> Get(long id)
     {
         var c = await _db.StockItemCategories.FirstOrDefaultAsync(x => x.Id == id && x.CompanyId == CompanyId);

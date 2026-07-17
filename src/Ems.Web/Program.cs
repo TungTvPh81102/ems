@@ -36,7 +36,11 @@ builder.Services.Configure<RequestLocalizationOptions>(options =>
     options.DefaultRequestCulture = new RequestCulture("vi");
     options.SupportedCultures = supportedCultures;
     options.SupportedUICultures = supportedCultures;
-    options.RequestCultureProviders.Insert(0, new CookieRequestCultureProvider());
+    // Vietnamese is the interface default; only an explicit cookie (set via the
+    // language switcher) overrides it. The browser Accept-Language header must not
+    // change the default, otherwise non-Vietnamese browsers would not see Vietnamese first.
+    options.RequestCultureProviders.Clear();
+    options.RequestCultureProviders.Add(new CookieRequestCultureProvider());
 });
 
 builder.Services.AddControllersWithViews(options =>
