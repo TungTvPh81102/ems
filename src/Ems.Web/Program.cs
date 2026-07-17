@@ -1,8 +1,6 @@
 using System.Globalization;
-using Ems.Application;
-using Ems.Infrastructure;
-using Ems.Persistence;
-using Ems.Persistence.Seed;
+using Ems.Web;
+using Ems.Web.Data.Seed;
 using Ems.Web.Localization;
 using Microsoft.AspNetCore.Authentication.Cookies;
 using Microsoft.AspNetCore.Localization;
@@ -17,10 +15,8 @@ builder.Host.UseSerilog((context, config) => config
     .Enrich.FromLogContext()
     .WriteTo.Console());
 
-// Layered composition roots.
-builder.Services.AddApplication();
-builder.Services.AddInfrastructure();
-builder.Services.AddPersistence(builder.Configuration);
+// All services registered in one call (Application + Infrastructure + Persistence).
+builder.Services.AddEmsServices(builder.Configuration);
 
 // JSON-file localization (vi default, en, zh).
 var resourcesPath = Path.Combine(builder.Environment.ContentRootPath, "Resources");
@@ -36,9 +32,6 @@ builder.Services.Configure<RequestLocalizationOptions>(options =>
     options.DefaultRequestCulture = new RequestCulture("vi");
     options.SupportedCultures = supportedCultures;
     options.SupportedUICultures = supportedCultures;
-    // Vietnamese is the interface default; only an explicit cookie (set via the
-    // language switcher) overrides it. The browser Accept-Language header must not
-    // change the default, otherwise non-Vietnamese browsers would not see Vietnamese first.
     options.RequestCultureProviders.Clear();
     options.RequestCultureProviders.Add(new CookieRequestCultureProvider());
 });

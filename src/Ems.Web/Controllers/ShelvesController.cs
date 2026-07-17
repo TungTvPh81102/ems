@@ -1,5 +1,5 @@
-using Ems.Application.Common.Interfaces;
-using Ems.Domain.Entities.Warehouse;
+using Ems.Web.Interfaces;
+using Ems.Web.Entities.Warehouse;
 using Ems.Web.Models;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;

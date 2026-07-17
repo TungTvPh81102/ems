@@ -1,4 +1,4 @@
-using Ems.Application.Common.Interfaces;
+using Ems.Web.Interfaces;
 using Ems.Web.Models;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;

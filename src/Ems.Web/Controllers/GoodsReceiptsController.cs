@@ -1,6 +1,5 @@
-using Ems.Application.Common.Interfaces;
-using Ems.Application.Warehouse.Interfaces;
-using Ems.Domain.Entities.Warehouse;
+using Ems.Web.Interfaces;
+using Ems.Web.Entities.Warehouse;
 using Ems.Web.Models;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
@@ -72,7 +71,6 @@ public class GoodsReceiptsController : AppControllerBase
         if (req.WarehouseId <= 0) return Failure("Warehouse is required.");
         var lines = req.Lines.Where(l => l.StockItemId > 0 && l.BinLocationId > 0 && l.Quantity > 0).ToList();
         if (lines.Count == 0) return Failure("At least one valid line is required.");
-
         var doc = new GoodsReceipt
         {
             CompanyId = CompanyId,
@@ -83,7 +81,6 @@ public class GoodsReceiptsController : AppControllerBase
             ReceivedByEmployeeId = CurrentUser.EmployeeId
         };
         foreach (var l in lines)
-        {
             doc.Lines.Add(new GoodsReceiptLine
             {
                 CompanyId = CompanyId,
@@ -93,7 +90,6 @@ public class GoodsReceiptsController : AppControllerBase
                 Quantity = l.Quantity,
                 UnitCost = l.UnitCost
             });
-        }
         _db.GoodsReceipts.Add(doc);
         await _db.SaveChangesAsync();
         return Saved(doc.Id);

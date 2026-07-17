@@ -1,6 +1,5 @@
-using Ems.Application.Common.Interfaces;
-using Ems.Application.Warehouse.Interfaces;
-using Ems.Domain.Entities.Warehouse;
+using Ems.Web.Interfaces;
+using Ems.Web.Entities.Warehouse;
 using Ems.Web.Models;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
@@ -70,9 +69,10 @@ public class StockTransfersController : AppControllerBase
     {
         if (req.SourceWarehouseId <= 0 || req.DestinationWarehouseId <= 0)
             return Failure("Source and destination warehouses are required.");
-        var lines = req.Lines.Where(l => l.StockItemId > 0 && l.SourceBinLocationId > 0 && l.DestinationBinLocationId > 0 && l.Quantity > 0).ToList();
+        var lines = req.Lines
+            .Where(l => l.StockItemId > 0 && l.SourceBinLocationId > 0 && l.DestinationBinLocationId > 0 && l.Quantity > 0)
+            .ToList();
         if (lines.Count == 0) return Failure("At least one valid line is required.");
-
         var doc = new StockTransfer
         {
             CompanyId = CompanyId,
@@ -83,7 +83,6 @@ public class StockTransfersController : AppControllerBase
             RequestedByEmployeeId = CurrentUser.EmployeeId
         };
         foreach (var l in lines)
-        {
             doc.Lines.Add(new StockTransferLine
             {
                 CompanyId = CompanyId,
@@ -93,7 +92,6 @@ public class StockTransfersController : AppControllerBase
                 BatchId = l.BatchId,
                 Quantity = l.Quantity
             });
-        }
         _db.StockTransfers.Add(doc);
         await _db.SaveChangesAsync();
         return Saved(doc.Id);

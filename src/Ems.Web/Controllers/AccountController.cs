@@ -1,7 +1,7 @@
 using System.Security.Claims;
-using Ems.Application.Common.Interfaces;
-using Ems.Infrastructure.Identity;
-using Ems.Persistence;
+using Ems.Web.Interfaces;
+using Ems.Web.Services;
+using Ems.Web.Data;
 using Microsoft.AspNetCore.Authentication;
 using Microsoft.AspNetCore.Authentication.Cookies;
 using Microsoft.AspNetCore.Authorization;

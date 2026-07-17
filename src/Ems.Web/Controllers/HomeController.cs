@@ -1,4 +1,4 @@
-using Ems.Application.Warehouse.Interfaces;
+using Ems.Web.Interfaces;
 using Microsoft.AspNetCore.Mvc;
 
 namespace Ems.Web.Controllers;
