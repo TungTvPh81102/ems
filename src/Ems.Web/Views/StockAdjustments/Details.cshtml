@@ -1,0 +1,36 @@
+@using Ems.Domain.Entities.Warehouse
+@model StockAdjustment
+@{
+    ViewData["Title"] = Model.DocumentNumber;
+}
+<div class="page-header">
+    <div><h1><i class="bi bi-sliders"></i> @Model.DocumentNumber</h1>
+        <div class="subtitle">@Model.Warehouse.Name</div></div>
+    <div class="d-flex gap-2">
+        <a class="btn btn-light" asp-action="Index"><i class="bi bi-arrow-left"></i> @L["Common.Back"]</a>
+        @if (Model.Status == DocumentStatus.Draft)
+        {
+            <button class="btn btn-success" onclick="Ems.postDocument('StockAdjustments', @Model.Id)"><i class="bi bi-check2-circle"></i> @L["Common.Post"]</button>
+        }
+    </div>
+</div>
+<div class="card mb-3"><div class="card-body"><div class="row">
+    <div class="col-md-3"><div class="text-muted small">@L["Common.Status"]</div><div><span class="badge text-bg-primary">@Model.Status</span></div></div>
+    <div class="col-md-3"><div class="text-muted small">@L["Common.Date"]</div><div>@Model.DocumentDate.ToString("yyyy-MM-dd")</div></div>
+    <div class="col-md-3"><div class="text-muted small">@L["Doc.Reason"]</div><div>@Model.Reason</div></div>
+    <div class="col-md-3"><div class="text-muted small">@L["Doc.PostedDate"]</div><div>@(Model.PostedDate?.ToString("yyyy-MM-dd HH:mm"))</div></div>
+</div></div></div>
+<div class="card"><div class="card-body">
+    <h6 class="fw-bold mb-3">@L["Doc.Lines"]</h6>
+    <table class="table table-sm">
+        <thead><tr><th>@L["Stock.Item"]</th><th>@L["Stock.Bin"]</th><th class="text-end">@L["Doc.QuantityDelta"]</th><th class="text-end">@L["Common.UnitCost"]</th></tr></thead>
+        <tbody>
+        @foreach (var l in Model.Lines)
+        {
+            <tr><td>@l.StockItem.Name</td><td>@l.BinLocation.Code</td>
+                <td class="text-end">@l.QuantityDelta.ToString("N0")</td>
+                <td class="text-end">@l.UnitCost.ToString("N2")</td></tr>
+        }
+        </tbody>
+    </table>
+</div></div>

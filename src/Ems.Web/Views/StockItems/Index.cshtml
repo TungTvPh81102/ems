@@ -1,0 +1,61 @@
+@{
+    ViewData["Title"] = L["Nav.StockItems"];
+    var itemTypes = new[]
+    {
+        new { v = (int)StockItemType.Consumable, t = "Consumable" },
+        new { v = (int)StockItemType.Equipment, t = "Equipment" },
+        new { v = (int)StockItemType.SparePart, t = "Spare Part" },
+        new { v = (int)StockItemType.Asset, t = "Asset" }
+    };
+    var tracking = new[]
+    {
+        new { v = (int)TrackingMode.None, t = "None" },
+        new { v = (int)TrackingMode.Batch, t = "Batch" },
+        new { v = (int)TrackingMode.Serial, t = "Serial" },
+        new { v = (int)TrackingMode.BatchAndSerial, t = "Batch + Serial" }
+    };
+}
+<div class="page-header">
+    <div><h1><i class="bi bi-upc-scan"></i> @L["Nav.StockItems"]</h1></div>
+    <button id="emsCreateBtn" class="btn btn-primary"><i class="bi bi-plus-lg"></i> @L["Common.Create"]</button>
+</div>
+<div class="card"><div class="card-body">
+    <table id="emsGrid" class="table table-striped table-hover w-100">
+        <thead><tr>
+            <th>@L["StockItem.Sku"]</th><th>@L["Common.Name"]</th><th>@L["StockItem.Category"]</th>
+            <th>@L["StockItem.Unit"]</th><th>@L["StockItem.ItemType"]</th>
+            <th class="text-end">@L["StockItem.StandardCost"]</th>
+            <th>@L["Common.Status"]</th><th class="text-end">@L["Common.Actions"]</th>
+        </tr></thead>
+    </table>
+</div></div>
+
+@section Scripts {
+<script>
+    Ems.Crud({
+        entity: "StockItems",
+        columns: [
+            { data: "sku" }, { data: "name" }, { data: "category" }, { data: "unit" }, { data: "itemType" },
+            { data: "standardCost", className: "text-end", render: (v) => Ems.money(v) },
+            { data: "isActive", render: (v) => v
+                ? '<span class="badge text-bg-success badge-status">@L["Common.Active"]</span>'
+                : '<span class="badge text-bg-secondary badge-status">@L["Common.Inactive"]</span>' }
+        ],
+        fields: [
+            { name: "sku", label: "@L["StockItem.Sku"]", required: true },
+            { name: "name", label: "@L["Common.Name"]", required: true },
+            { name: "categoryId", label: "@L["StockItem.Category"]", type: "select", required: true, options: @Html.Raw(Json.Serialize(ViewBag.Categories)) },
+            { name: "unitOfMeasureId", label: "@L["StockItem.Unit"]", type: "select", required: true, options: @Html.Raw(Json.Serialize(ViewBag.Units)) },
+            { name: "itemType", label: "@L["StockItem.ItemType"]", type: "select", required: true, options: @Html.Raw(Json.Serialize(itemTypes)) },
+            { name: "trackingMode", label: "@L["StockItem.Tracking"]", type: "select", required: true, options: @Html.Raw(Json.Serialize(tracking)) },
+            { name: "reorderLevel", label: "@L["StockItem.ReorderLevel"]", type: "number", default: 0 },
+            { name: "reorderQuantity", label: "@L["StockItem.ReorderQuantity"]", type: "number", default: 0 },
+            { name: "standardCost", label: "@L["StockItem.StandardCost"]", type: "number", default: 0 },
+            { name: "barcode", label: "@L["Common.Barcode"]" },
+            { name: "description", label: "@L["Common.Description"]", type: "textarea", col: 12 },
+            { name: "isAssetConvertible", label: "@L["StockItem.AssetConvertible"]", type: "checkbox", col: 6 },
+            { name: "isActive", label: "@L["Common.Active"]", type: "checkbox", default: true, col: 6 }
+        ]
+    });
+</script>
+}

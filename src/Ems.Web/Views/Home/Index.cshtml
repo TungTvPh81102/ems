@@ -1,0 +1,140 @@
+@using Ems.Application.Warehouse.Interfaces
+@{
+    ViewData["Title"] = L["Dashboard.Title"];
+    var kpis = (DashboardKpis)ViewBag.Kpis;
+    var recent = (IReadOnlyList<RecentMovement>)ViewBag.RecentMovements;
+    var low = (IReadOnlyList<LowStockItem>)ViewBag.LowStock;
+}
+<div class="page-header">
+    <div>
+        <h1><i class="bi bi-speedometer2"></i> @L["Dashboard.Title"]</h1>
+        <div class="subtitle">@L["Dashboard.Subtitle"]</div>
+    </div>
+</div>
+
+<div class="row g-3 mb-3">
+    <div class="col-md-6 col-xl-3">
+        <div class="card stat-card h-100"><div class="d-flex justify-content-between align-items-center">
+            <div><div class="stat-label">@L["Dashboard.Warehouses"]</div><div class="stat-value">@kpis.WarehouseCount</div></div>
+            <div class="stat-icon text-bg-primary bg-opacity-10 text-primary"><i class="bi bi-building"></i></div>
+        </div></div>
+    </div>
+    <div class="col-md-6 col-xl-3">
+        <div class="card stat-card h-100"><div class="d-flex justify-content-between align-items-center">
+            <div><div class="stat-label">@L["Dashboard.StockItems"]</div><div class="stat-value">@kpis.StockItemCount</div></div>
+            <div class="stat-icon text-bg-info bg-opacity-10 text-info"><i class="bi bi-upc-scan"></i></div>
+        </div></div>
+    </div>
+    <div class="col-md-6 col-xl-3">
+        <div class="card stat-card h-100"><div class="d-flex justify-content-between align-items-center">
+            <div><div class="stat-label">@L["Dashboard.LowStock"]</div><div class="stat-value text-warning">@kpis.LowStockCount</div></div>
+            <div class="stat-icon text-bg-warning bg-opacity-10 text-warning"><i class="bi bi-exclamation-triangle"></i></div>
+        </div></div>
+    </div>
+    <div class="col-md-6 col-xl-3">
+        <div class="card stat-card h-100"><div class="d-flex justify-content-between align-items-center">
+            <div><div class="stat-label">@L["Dashboard.TotalValue"]</div><div class="stat-value">@kpis.TotalStockValue.ToString("N0")</div></div>
+            <div class="stat-icon text-bg-success bg-opacity-10 text-success"><i class="bi bi-cash-stack"></i></div>
+        </div></div>
+    </div>
+</div>
+
+<div class="row g-3 mb-3">
+    <div class="col-lg-7">
+        <div class="card h-100"><div class="card-body">
+            <h6 class="fw-bold mb-3">@L["Dashboard.MovementTrend"]</h6>
+            <canvas id="trendChart" height="110"></canvas>
+        </div></div>
+    </div>
+    <div class="col-lg-5">
+        <div class="card h-100"><div class="card-body">
+            <h6 class="fw-bold mb-3">@L["Dashboard.StockByCategory"]</h6>
+            <canvas id="categoryChart" height="150"></canvas>
+        </div></div>
+    </div>
+</div>
+
+<div class="row g-3">
+    <div class="col-lg-7">
+        <div class="card h-100"><div class="card-body">
+            <h6 class="fw-bold mb-3">@L["Dashboard.RecentMovements"]</h6>
+            <div class="table-responsive">
+            <table class="table table-sm table-hover align-middle mb-0">
+                <thead><tr>
+                    <th>@L["Stock.MovementDate"]</th><th>@L["Stock.Item"]</th>
+                    <th>@L["Stock.Direction"]</th><th class="text-end">@L["Common.Quantity"]</th><th>@L["Stock.Reference"]</th>
+                </tr></thead>
+                <tbody>
+                @foreach (var m in recent)
+                {
+                    <tr>
+                        <td>@m.MovementDate.ToString("yyyy-MM-dd HH:mm")</td>
+                        <td>@m.ItemName</td>
+                        <td><span class="badge @(m.Quantity >= 0 ? "text-bg-success" : "text-bg-danger") badge-status">@m.Direction</span></td>
+                        <td class="text-end">@m.Quantity.ToString("N0")</td>
+                        <td class="text-muted">@m.Reference</td>
+                    </tr>
+                }
+                </tbody>
+            </table>
+            </div>
+        </div></div>
+    </div>
+    <div class="col-lg-5">
+        <div class="card h-100"><div class="card-body">
+            <h6 class="fw-bold mb-3">@L["Dashboard.LowStockItems"]</h6>
+            <div class="table-responsive">
+            <table class="table table-sm table-hover align-middle mb-0">
+                <thead><tr>
+                    <th>@L["StockItem.Sku"]</th><th>@L["Common.Name"]</th>
+                    <th class="text-end">@L["Dashboard.OnHand"]</th><th class="text-end">@L["Dashboard.ReorderLevel"]</th>
+                </tr></thead>
+                <tbody>
+                @if (low.Count == 0)
+                {
+                    <tr><td colspan="4" class="text-center text-muted">@L["Common.NoData"]</td></tr>
+                }
+                @foreach (var i in low)
+                {
+                    <tr>
+                        <td>@i.Sku</td><td>@i.Name</td>
+                        <td class="text-end text-warning fw-semibold">@i.OnHand.ToString("N0")</td>
+                        <td class="text-end">@i.ReorderLevel.ToString("N0")</td>
+                    </tr>
+                }
+                </tbody>
+            </table>
+            </div>
+        </div></div>
+    </div>
+</div>
+
+@section Scripts {
+<script>
+    (async function () {
+        const grid = getComputedStyle(document.body).getPropertyValue("color");
+        const trend = await Ems.fetchJson("/Home/MovementTrend");
+        new Chart(document.getElementById("trendChart"), {
+            type: "line",
+            data: {
+                labels: trend.map(x => x.month),
+                datasets: [
+                    { label: "@L["Dashboard.Inbound"]", data: trend.map(x => x.inboundQty), borderColor: "#2563eb", backgroundColor: "rgba(37,99,235,.1)", fill: true, tension: .3 },
+                    { label: "@L["Dashboard.Outbound"]", data: trend.map(x => x.outboundQty), borderColor: "#dc3545", backgroundColor: "rgba(220,53,69,.1)", fill: true, tension: .3 }
+                ]
+            },
+            options: { responsive: true, plugins: { legend: { position: "bottom" } } }
+        });
+
+        const cat = await Ems.fetchJson("/Home/StockByCategory");
+        new Chart(document.getElementById("categoryChart"), {
+            type: "doughnut",
+            data: {
+                labels: cat.map(x => x.categoryName),
+                datasets: [{ data: cat.map(x => x.value), backgroundColor: ["#2563eb","#0ea5e9","#22c55e","#f59e0b","#ef4444","#8b5cf6","#14b8a6","#ec4899"] }]
+            },
+            options: { responsive: true, plugins: { legend: { position: "bottom" } } }
+        });
+    })();
+</script>
+}

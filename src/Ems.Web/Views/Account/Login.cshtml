@@ -1,0 +1,42 @@
+@{
+    ViewData["Title"] = L["Auth.Login"];
+    Layout = "_Layout";
+}
+<div class="login-wrap">
+    <div class="login-card">
+        <div class="login-logo">
+            <i class="bi bi-boxes"></i>
+            <h4 class="fw-bold mt-2 mb-0">@L["App.ShortTitle"]</h4>
+            <div class="text-muted small">@L["Auth.Subtitle"]</div>
+        </div>
+        <h5 class="fw-bold mb-3">@L["Auth.Welcome"]</h5>
+        @if (!ViewData.ModelState.IsValid)
+        {
+            <div class="alert alert-danger py-2">@Html.ValidationSummary(false)</div>
+        }
+        <form asp-action="Login" method="post">
+            <input type="hidden" name="returnUrl" value="@ViewData["ReturnUrl"]" />
+            <div class="mb-3">
+                <label class="form-label">@L["Auth.Username"]</label>
+                <div class="input-group">
+                    <span class="input-group-text"><i class="bi bi-person"></i></span>
+                    <input name="username" class="form-control" required autofocus value="admin" />
+                </div>
+            </div>
+            <div class="mb-3">
+                <label class="form-label">@L["Auth.Password"]</label>
+                <div class="input-group">
+                    <span class="input-group-text"><i class="bi bi-lock"></i></span>
+                    <input name="password" type="password" class="form-control" required value="Admin@@123" />
+                </div>
+            </div>
+            <button type="submit" class="btn btn-primary w-100"><i class="bi bi-box-arrow-in-right"></i> @L["Auth.SignIn"]</button>
+        </form>
+        <div class="text-center text-muted small mt-3">@L["Auth.DemoHint"]</div>
+        <div class="text-center mt-2">
+            <a class="small text-decoration-none" href="@Url.Action("Set","Culture", new{culture="vi"})">Tiếng Việt</a> ·
+            <a class="small text-decoration-none" href="@Url.Action("Set","Culture", new{culture="en"})">English</a> ·
+            <a class="small text-decoration-none" href="@Url.Action("Set","Culture", new{culture="zh"})">中文</a>
+        </div>
+    </div>
+</div>

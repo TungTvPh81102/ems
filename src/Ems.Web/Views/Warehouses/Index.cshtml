@@ -1,0 +1,55 @@
+@{
+    ViewData["Title"] = L["Nav.Warehouses"];
+    var types = new[]
+    {
+        new { v = (int)WarehouseType.General, t = "General" },
+        new { v = (int)WarehouseType.ItStore, t = "IT Store" },
+        new { v = (int)WarehouseType.Spare, t = "Spare" },
+        new { v = (int)WarehouseType.Quarantine, t = "Quarantine" },
+        new { v = (int)WarehouseType.Scrap, t = "Scrap" }
+    };
+}
+<div class="page-header">
+    <div>
+        <h1><i class="bi bi-building"></i> @L["Nav.Warehouses"]</h1>
+        <div class="subtitle">@L["App.Module.Warehouse"]</div>
+    </div>
+    <button id="emsCreateBtn" class="btn btn-primary"><i class="bi bi-plus-lg"></i> @L["Common.Create"]</button>
+</div>
+<div class="card"><div class="card-body">
+    <table id="emsGrid" class="table table-striped table-hover w-100">
+        <thead><tr>
+            <th>@L["Common.Code"]</th>
+            <th>@L["Common.Name"]</th>
+            <th>@L["Warehouse.Type"]</th>
+            <th>@L["Warehouse.Factory"]</th>
+            <th>@L["Common.Status"]</th>
+            <th class="text-end">@L["Common.Actions"]</th>
+        </tr></thead>
+    </table>
+</div></div>
+
+@section Scripts {
+<script>
+    Ems.Crud({
+        entity: "Warehouses",
+        columns: [
+            { data: "code" },
+            { data: "name" },
+            { data: "type" },
+            { data: "factory" },
+            { data: "isActive", render: (v) => v
+                ? '<span class="badge text-bg-success badge-status">@L["Common.Active"]</span>'
+                : '<span class="badge text-bg-secondary badge-status">@L["Common.Inactive"]</span>' }
+        ],
+        fields: [
+            { name: "code", label: "@L["Common.Code"]", required: true },
+            { name: "name", label: "@L["Common.Name"]", required: true },
+            { name: "type", label: "@L["Warehouse.Type"]", type: "select", required: true, options: @Html.Raw(Json.Serialize(types)) },
+            { name: "factoryId", label: "@L["Warehouse.Factory"]", type: "select", options: @Html.Raw(Json.Serialize(ViewBag.Factories)) },
+            { name: "managerEmployeeId", label: "@L["Warehouse.Manager"]", type: "select", options: @Html.Raw(Json.Serialize(ViewBag.Managers)) },
+            { name: "isActive", label: "@L["Common.Active"]", type: "checkbox", default: true, col: 12 }
+        ]
+    });
+</script>
+}

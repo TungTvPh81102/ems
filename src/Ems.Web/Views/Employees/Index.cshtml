@@ -1,0 +1,27 @@
+@{
+    ViewData["Title"] = L["Nav.Employees"];
+}
+<div class="page-header">
+    <div><h1><i class="bi bi-people"></i> @L["Nav.Employees"]</h1></div>
+</div>
+<div class="card"><div class="card-body">
+    <table id="emsGrid" class="table table-striped table-hover w-100">
+        <thead><tr>
+            <th>@L["Employee.EmployeeCode"]</th><th>@L["Employee.DisplayName"]</th><th>@L["Employee.Email"]</th>
+            <th>@L["Employee.Title"]</th><th>@L["Employee.Department"]</th><th>@L["Common.Status"]</th>
+        </tr></thead>
+    </table>
+</div></div>
+
+@section Scripts {
+<script>
+    Ems.ReadGrid({
+        entity: "Employees",
+        columns: [
+            { data: "code" }, { data: "displayName" }, { data: "email" },
+            { data: "title" }, { data: "department" },
+            { data: "status", render: (v) => `<span class="badge text-bg-secondary badge-status">${v}</span>` }
+        ]
+    });
+</script>
+}

@@ -1,0 +1,42 @@
+## .NET build output
+bin/
+obj/
+[Dd]ebug/
+[Rr]elease/
+x64/
+x86/
+[Aa][Rr][Mm]/
+[Aa][Rr][Mm]64/
+artifacts/
+
+## User-specific / IDE files
+.vs/
+.vscode/
+*.user
+*.suo
+*.userosscache
+*.sln.docstates
+.idea/
+*.rider.user
+
+## Rider
+_ReSharper*/
+
+## Test results
+[Tt]est[Rr]esult*/
+*.trx
+
+## Local secrets and environment-specific config (never commit)
+appsettings.Development.json
+appsettings.*.Local.json
+secrets.json
+*.env
+.env
+
+## NuGet
+*.nupkg
+.nuget/
+
+## Logs
+logs/
+*.log
